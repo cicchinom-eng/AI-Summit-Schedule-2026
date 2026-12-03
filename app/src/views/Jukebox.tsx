@@ -25,6 +25,7 @@ const SONGS: Song[] = [
   { id: 2, title: "Summer of '69", artist: 'James Santana', src: '/audio/jb-summer-of-69.mp3', art: '/images/jb-art-summer-of-69.jpg', duration: 248 },
   { id: 3, title: 'Time To Say Goodbye', artist: 'James Santana', src: '/audio/jb-time-to-say-goodbye.mp3', art: '/images/jb-art-time-to-say-goodbye.jpg', duration: 270 },
   { id: 4, title: 'Wagon Wheel', artist: 'James Santana', src: '/audio/jb-wagon-wheel.mp3', art: '/images/jb-art-wagon-wheel.jpg', duration: 248 },
+  { id: 5, title: "It's Me. Claude.", artist: 'Claude', src: '/audio/jb-its-me-claude.mp3', art: '/images/jb-art-its-me-claude.jpg', duration: 282 },
 ];
 
 interface PodcastEp {
@@ -742,7 +743,7 @@ export default function Jukebox() {
         {/* Songs for the Road */}
         <div className="jb-section-title">Songs for the Road</div>
         <div className="jb-hscroll">
-          {[SONGS[0], SONGS[2], SONGS[3], SONGS[4], SONGS[1]].map((s) => (
+          {[SONGS[0], SONGS[2], SONGS[3], SONGS[4], SONGS[1], SONGS[5]].map((s) => (
             <div key={s.id} className="jb-hscroll-card" onClick={() => playSong(s.id)}>
               <img src={s.art} alt={s.title} />
               <div className="jb-hscroll-card-title">{s.title}</div>

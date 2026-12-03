@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stay Connected</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b14; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh;
+}
+
+/* Cosmic background */
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; }
+.orb.a { width: 60vw; height: 60vw; max-width: 800px; max-height: 800px; left: -20%; top: -30%;
+  background: radial-gradient(circle at 30% 30%, #6a5cff 0%, #3b2fd1 40%, transparent 70%);
+  opacity: 0.8; animation: da 28s ease-in-out infinite alternate; }
+.orb.b { width: 50vw; height: 50vw; max-width: 650px; max-height: 650px; right: -15%; top: -5%;
+  background: radial-gradient(circle at 50% 50%, #ff8a5c 0%, #ff3d7f 45%, transparent 72%);
+  opacity: 0.65; animation: db 32s ease-in-out infinite alternate; }
+.orb.c { width: 45vw; height: 45vw; max-width: 580px; max-height: 580px; left: 25%; bottom: -40%;
+  background: radial-gradient(circle at 50% 50%, #2cc8ff 0%, #0a6cff 45%, transparent 72%);
+  opacity: 0.6; animation: da 36s ease-in-out infinite alternate-reverse; }
+.orb.d { width: 30vw; height: 30vw; max-width: 400px; max-height: 400px; right: 10%; bottom: -20%;
+  background: radial-gradient(circle at 50% 50%, #34c759 0%, #00a550 50%, transparent 72%);
+  opacity: 0.35; animation: db 40s ease-in-out infinite alternate-reverse; }
+@keyframes da { from { transform: translate(0,0) scale(1); } to { transform: translate(5%,7%) scale(1.06); } }
+@keyframes db { from { transform: translate(0,0) scale(1); } to { transform: translate(-6%,8%) scale(1.05); } }
+
+/* Content */
+.content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 40px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.heading {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: #fff;
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+/* Cards row */
+.cards {
+  display: flex;
+  gap: 28px;
+  width: 100%;
+  max-width: 900px;
+  justify-content: center;
+}
+
+.card {
+  flex: 1;
+  max-width: 380px;
+  min-width: 280px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  padding: 32px 28px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center;
+  gap: 0;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+
+/* Icon badges */
+.icon-badge {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+}
+.icon-badge.wifi {
+  background: rgba(106, 92, 255, 0.25);
+}
+.icon-badge.schedule {
+  background: rgba(44, 200, 255, 0.2);
+}
+.icon-badge svg { width: 28px; height: 28px; }
+
+/* Labels */
+.card-label {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 10px;
+}
+
+.card-value {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.card-divider {
+  width: 48px; height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin: 20px 0;
+}
+
+.card-password {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #6a5cff, #2cc8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* QR code — fixed size, never overflows */
+.qr-wrap {
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+}
+.qr-wrap img {
+  display: block;
+  width: 160px;
+  height: 160px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.card-scan {
+  font-size: 16px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+/* URL */
+.card-url {
+  font-size: 18px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  margin-top: 12px;
+}
+
+/* Hashtag + footer */
+.footer-line {
+  margin-top: 44px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.hashtag {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: rgba(255,255,255,0.7);
+}
+.site-url {
+  font-size: 18px;
+  color: rgba(255,255,255,0.35);
+  font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  .cards { flex-direction: column; align-items: center; }
+  .card { max-width: 340px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="orbs">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+  <div class="orb d"></div>
+</div>
+
+<div class="content">
+  <h1 class="heading">Stay Connected</h1>
+
+  <div class="cards">
+    <!-- WiFi Card -->
+    <div class="card">
+      <div class="icon-badge wifi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8b80ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="20" r="1" fill="#8b80ff" stroke="none"/>
+        </svg>
+      </div>
+      <div class="card-label">Network</div>
+      <div class="card-value">NV AI Summit</div>
+      <div class="card-divider"></div>
+      <div class="card-label">Password</div>
+      <div class="card-password">aisummit2026</div>
+    </div>
+
+    <!-- Schedule QR Card -->
+    <div class="card">
+      <div class="icon-badge schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4cc8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+      <div class="card-label">View Full Schedule</div>
+      <div class="qr-wrap">
+        <img id="qr" src="data:image/png;base64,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" alt="QR Code" />
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-line">
+    <div class="hashtag">#njailitsummit</div>
+  </div>
+</div>
+
+<!-- Particle system -->
+<script>
+(function() {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const COUNT = 90;
+  let W, H, dpr;
+  const particles = [];
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+  for (let i = 0; i < COUNT; i++) {
+    particles.push({
+      x: Math.random() * (W || 1920), y: Math.random() * (H || 1080),
+      r: 0.8 + Math.random() * 2.2, vx: (Math.random() - 0.5) * 0.25, vy: -0.08 - Math.random() * 0.22,
+      wobbleAmp: 15 + Math.random() * 30, wobbleSpeed: 0.003 + Math.random() * 0.006,
+      wobbleOffset: Math.random() * Math.PI * 2, pulseSpeed: 0.01 + Math.random() * 0.02,
+      pulseOffset: Math.random() * Math.PI * 2, baseAlpha: 0.25 + Math.random() * 0.5,
+    });
+  }
+  let t = 0;
+  function draw() {
+    t++; ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      p.y += p.vy; p.x += p.vx;
+      const wx = Math.sin(t * p.wobbleSpeed + p.wobbleOffset) * p.wobbleAmp * 0.015;
+      const dx = p.x + wx;
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+      if (dx < -20) p.x += W + 40; if (dx > W + 20) p.x -= W + 40;
+      const pulse = Math.sin(t * p.pulseSpeed + p.pulseOffset) * 0.3 + 0.7;
+      const a = p.baseAlpha * pulse;
+      const gr = p.r * 4;
+      const g = ctx.createRadialGradient(dx, p.y, 0, dx, p.y, gr);
+      g.addColorStop(0, 'rgba(255,255,255,' + (a * 0.6) + ')');
+      g.addColorStop(0.3, 'rgba(200,210,255,' + (a * 0.2) + ')');
+      g.addColorStop(1, 'rgba(200,210,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(dx, p.y, gr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+      ctx.beginPath(); ctx.arc(dx, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+<!-- QR code is embedded as a static base64 PNG — no JavaScript needed -->
+
+</body>
+</html>
